@@ -1,5 +1,9 @@
 # Whinelist
 
+![Whinelist: find the problems people will pay to solve](docs/cover.png)
+
+**Try it: [whinelist.pages.dev](https://whinelist.pages.dev)** · 2 free scans a day, no sign-up
+
 **Find out what people complain about, ask for and would pay for. Free and open source, a GummySearch replacement that looks beyond Reddit.**
 
 Type a topic, like "Shopify merchants" or "freelance designers". Whinelist finds the communities where those people talk, reads what they post and what they write in app and software reviews, and sorts it into six themes, each with real quotes and links:
@@ -32,7 +36,7 @@ A scan costs about **8 credits**, plus 1 per product. A free [Context.dev](https
 Needs Node 20 or newer, no installs.
 
 ```bash
-git clone https://github.com/kaamz07/whinelist && cd whinelist
+git clone https://github.com/kaamz07/Whinelist && cd Whinelist
 cp .dev.vars.example .dev.vars   # then paste your Context.dev key
 node bin/whinelist.js "shopify merchants"
 ```
@@ -47,11 +51,29 @@ Other options: `--sub <name>` to pick communities yourself, `--window week|month
 
 ## Use it in Claude
 
-`skills/whinelist` is a skill that teaches Claude the same method with the Context.dev connector, with no code to run.
+The Whinelist skill teaches Claude the same method, using the Context.dev connector. There is no code to run, and scans use your own free Context.dev credits.
 
-1. Connect Context.dev: in Claude Code, `claude mcp add --transport http context https://mcp.context.dev/mcp`; in Claude on the web or desktop, add the [Context.dev connector](https://docs.context.dev/integrations/claude-connector).
-2. Copy `skills/whinelist` to `~/.claude/skills/`, or zip it and upload it in Claude's Skills settings.
-3. Ask: "What do freelance designers complain about?" or "Find problems worth solving for Shopify merchants".
+### Claude Code: copy and paste this
+
+Paste this into Claude Code. It installs everything:
+
+```text
+Set up Whinelist for me:
+1. Add the Context.dev MCP server for my user by running:
+   claude mcp add --transport http --scope user context https://mcp.context.dev/mcp
+   (If it already exists, skip this step.)
+2. Install the Whinelist skill by running:
+   mkdir -p ~/.claude/skills/whinelist && curl -fsSL https://raw.githubusercontent.com/kaamz07/Whinelist/main/skills/whinelist/SKILL.md -o ~/.claude/skills/whinelist/SKILL.md
+3. Tell me what you installed. Then tell me to type /mcp, choose "context", sign in to Context.dev in the browser (a free account works), and start a new session.
+```
+
+Then ask: *"What do freelance designers complain about?"*
+
+### Claude on the web or desktop
+
+1. Open the [Context.dev connector](https://claude.ai/directory/context-dev), select **Connect**, and sign in to Context.dev.
+2. Download [whinelist.zip](https://github.com/kaamz07/Whinelist/raw/main/skills/whinelist.zip), then upload it in Claude's settings under **Skills**.
+3. Start a new chat, check that Context.dev is on under **+ → Connectors**, and ask: *"What do freelance designers complain about?"*
 
 ## Rules it follows
 
