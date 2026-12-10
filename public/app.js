@@ -170,7 +170,7 @@ function renderRail() {
     },
       el('span', { class: 't', text: t.label }),
       el('span', { class: 'c', text: fmt(t.count) }),
-      el('span', { class: 'bar' }, el('i', { style: `width:${Math.max(4, (t.count / max) * 100)}%` })))));
+      el('span', { class: 'bar' }, el('i', { style: `width:${t.count ? Math.max(4, (t.count / max) * 100) : 0}%` })))));
 }
 
 function renderTheme() {
