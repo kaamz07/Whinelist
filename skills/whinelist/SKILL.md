@@ -11,8 +11,8 @@ The tools fetch. This skill is the method around them: where to look, how to sor
 
 ## 0. Before you start
 
-- **Check the tools.** You need the Context.dev MCP tools, `web-scrape` and `get-news-search` (and `create-monitor` for the optional alert). If they're missing, tell the person to connect Context.dev (https://docs.context.dev/install-mcp) and stop.
-- **Check the balance.** Call `get-usage` and say how many credits they have. A scan costs about **8 credits**, plus 1 per product whose reviews you read. A free account gets 1,000 credits a month.
+- **Check the tools.** You need the Context.dev MCP tools `web-scrape`, `web-search` and `get-news-search` (and `create-monitor` for the optional alert). If they're missing, follow https://whinelist.pages.dev/SKILL.md to set them up, then come back here.
+- **Check the balance.** Call `get-usage` and say how many credits they have. A scan costs about **15 credits**: about 8 for Reddit and news, and about 7 to find and read the reviews of 2 products. A free account gets 1,000 credits a month.
 - **Get the topic.** If it's vague ("startups"), ask once who exactly: a role, a hobby, a customer of a product. Ask whether there are competitor products to include (their G2 page, App Store or Google Play link).
 
 ## 1. Find where they talk (1 credit)
@@ -50,13 +50,19 @@ Both use the `reddit-search` parser with `"limit": 100`. URL-encode the query.
 
 **News** (1 credit): `get-news-search` with the natural-language query `<topic> problems complaints`, the last 90 days, 10 results. Skip press releases.
 
-## 3. Read the reviews (1 credit each, only if they named products)
+## 3. Read the reviews (about 7 credits)
+
+**Pick 2 products.** Use the ones the person named. If they named none, pick them from the posts you read: the 2 platforms or apps this audience runs its work on (the marketplace they sell on, the software they use daily), not tools mentioned once in passing. If the audience is in a country or city, pick what is used there ("Bayut" and "Property Finder" for Dubai agents). Say which you picked and why.
+
+**Find their listings.** App Store: Apple's free search API, no credit (`https://itunes.apple.com/search?term=<name>&entity=software&country=<cc>&limit=10`), where `<cc>` is the audience's country (`ae` for Dubai, `us` if none). Keep the app whose `sellerName` or `sellerUrl` is the product's own maker, not a look-alike. Google Play and G2: `web-search` for `<name> app` on `play.google.com` and `<name> reviews` on `g2.com` (1 credit each). Skip any listing you can't match to the right maker.
+
+**Read the reviews**, 1 credit each, in the audience's country store:
 
 | Source | `parser` | URL |
 |---|---|---|
 | G2 (25 newest, 1–3 stars) | `g2-reviews` | `https://www.g2.com/products/<slug>/reviews?filters%5Bnps_score%5D%5B%5D=1&filters%5Bnps_score%5D%5B%5D=2&filters%5Bnps_score%5D%5B%5D=3` |
-| App Store (500 newest) | `app-store-reviews` | `https://apps.apple.com/us/app/id<number>` |
-| Google Play (200 newest) | `google-play-reviews` | `https://play.google.com/store/apps/details?id=<package>&hl=en&gl=us` |
+| App Store (500 newest) | `app-store-reviews` | `https://apps.apple.com/<cc>/app/id<number>` |
+| Google Play (200 newest) | `google-play-reviews` | `https://play.google.com/store/apps/details?id=<package>&hl=en&gl=<cc>` |
 
 On G2, the `dislikes` field holds the pain. In app reviews, 1–2 stars are pain by default.
 
