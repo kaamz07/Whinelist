@@ -26,8 +26,10 @@ export function evidenceList(report) {
   const list = [];
   for (const t of report.themes) {
     for (const it of t.items.slice(0, TAKE[t.id] ?? 10)) {
-      if (!it.url || seen.has(it.url)) continue;
-      seen.add(it.url);
+      // Reviews of one app share a link (its reviews page), so a post is the link plus its text.
+      const key = it.url + '|' + (it.quote || it.title || '');
+      if (!it.url || seen.has(key)) continue;
+      seen.add(key);
       list.push({ ...it, theme: t.id });
     }
   }

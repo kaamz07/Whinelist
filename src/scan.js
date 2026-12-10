@@ -19,8 +19,8 @@ const SIGNAL_WORDS = '("looking for" OR "is there" OR alternative OR recommend O
  * @param opts.maxCommunities how many found communities to read (default 3)
  * @param opts.window       Reddit time window for top posts: week, month (default) or year
  * @param opts.products     { g2: [slug], appstore: [id], play: [package] } for review sources
- * @param opts.findProducts  optional (topic, items) => [{ name, maker }]: when no products were given, picks the ones
- *                           the audience talks about and adds their reviews (2 products, about 8 credits)
+ * @param opts.findProducts  optional (topic, items) => [{ name, maker }], best first: when no products were given,
+ *                           adds the reviews of the first 2 that have listings (about 8 credits)
  * @param opts.hn, opts.news  set false to skip a source
  */
 export async function scan(client, opts) {
@@ -69,11 +69,18 @@ export async function scan(client, opts) {
   const gave = ['g2', 'appstore', 'play'].some((k) => p[k]?.length);
   if (!gave && opts.findProducts && items.length) {
     const names = (await safe('product pick', opts.findProducts(topic, items))) || [];
-    const found = (await Promise.all(names.slice(0, 2).map((n) => safe('find ' + n.name, findListings(client, n))))).filter(Boolean);
-    products = found.filter((f) => f.appstore || f.play || f.g2);
+    // Look up two at a time, best first, until two have listings (at most 4 tried).
+    const tries = names.slice(0, 4);
+    let next = 0;
+    while (products.length < 2 && next < tries.length) {
+      const want = tries.slice(next, next + 2 - products.length);
+      next += want.length;
+      const found = await Promise.all(want.map((n) => safe('find ' + n.name, findListings(client, n))));
+      products.push(...found.filter((f) => f && (f.appstore || f.play || f.g2)));
+    }
     const reviewJobs = products.flatMap((f) => [
-      f.appstore && safe('app store ' + f.name, appStoreReviews(client, f.appstore.id, { name: f.appstore.name })),
-      f.play && safe('google play ' + f.name, playReviews(client, f.play.id, { name: f.play.name })),
+      f.appstore && safe('app store ' + f.name, appStoreReviews(client, f.appstore.id, { name: f.appstore.name, country: f.country })),
+      f.play && safe('google play ' + f.name, playReviews(client, f.play.id, { name: f.play.name, country: f.country })),
       f.g2 && safe('g2 ' + f.name, g2Reviews(client, f.g2.id)),
     ]).filter(Boolean);
     for (const r of await Promise.all(reviewJobs)) if (Array.isArray(r)) items.push(...r);

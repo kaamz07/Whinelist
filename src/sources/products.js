@@ -66,13 +66,15 @@ async function g2Page(client, name, maker, apple) {
   return best ? { id: best.id, name: best.name } : null;
 }
 
-/** product: { name, maker } */
+/** product: { name, maker, country } */
 export async function findListings(client, product, opts = {}) {
-  const { name, maker = '' } = typeof product === 'string' ? { name: product } : product;
-  const apple = await appStoreApp(name, maker, opts).catch(() => null);
+  const { name, maker = '', country = 'us' } = typeof product === 'string' ? { name: product } : product;
+  // The audience's own App Store first (Bayut in the UAE store), then the US one.
+  let apple = await appStoreApp(name, maker, { country, ...opts }).catch(() => null);
+  if (!apple && country !== 'us') apple = await appStoreApp(name, maker, { ...opts, country: 'us' }).catch(() => null);
   const [play, g2] = await Promise.all([
     apple ? playPackage(client, name, apple).catch(() => null) : null,
     g2Page(client, name, maker, apple).catch(() => null),
   ]);
-  return { name, appstore: apple && { id: apple.id, name: apple.name }, play, g2 };
+  return { name, country, appstore: apple && { id: apple.id, name: apple.name }, play, g2 };
 }
