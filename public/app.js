@@ -82,8 +82,8 @@ function showProgress(topic) {
   $('progress').hidden = false;
   $('results').hidden = true;
   $('progress').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  // The server answers in one go (about 5–15 seconds), so the steps move on a timer and all tick on arrival.
-  const at = [0, 1500, 4000, 6500, 9500];
+  // The server answers in one go (about 20–35 seconds), so the steps move on a timer and all tick on arrival.
+  const at = [0, 1500, 4000, 6500, 9500, 13000];
   stepTimers = at.map((ms, i) => setTimeout(() => {
     steps.forEach((s, j) => (s.className = j < i ? 'done' : j === i ? 'on' : ''));
   }, ms));
@@ -145,6 +145,7 @@ function render(report, id, note) {
     el('a', { href: `https://www.reddit.com/r/${encodeURIComponent(c.name)}/`, target: '_blank', rel: 'noopener', class: c.read ? 'read' : null, title: c.read ? 'Read for this report' : null },
       'r/' + c.name, c.members != null ? el('b', { text: fmt(c.members) }) : null)));
 
+  renderAnswer(report.answer);
   renderRail();
   renderTheme();
 
@@ -159,6 +160,36 @@ function render(report, id, note) {
   $('results').hidden = false;
   $('progress').hidden = true;
   $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// One linked post under a problem or a product.
+const evItem = (it) => el('li', {},
+  el('a', { href: safeUrl(it.url), target: '_blank', rel: 'noopener', text: '“' + String(it.quote || it.title || '').replace(/\*\*|__/g, '') + '”' }),
+  el('small', { text: [SOURCE[it.source] || it.source, it.where?.replace(/^(App Store|Google Play|G2) · /, ''), it.score ? fmt(it.score) + ' points' : null, it.comments ? fmt(it.comments) + ' comments' : null, it.rating != null ? it.rating + '★' : null].filter(Boolean).join(' · ') }));
+
+function renderAnswer(a) {
+  $('answer').hidden = !a?.problems?.length;
+  $('board-h').hidden = !a?.problems?.length;
+  if (!a?.problems?.length) return;
+  $('a-summary').textContent = a.summary || '';
+  $('a-problems').replaceChildren(...a.problems.map((p) => {
+    const SHOW = 2;
+    const list = el('ul', { class: 'ev' }, ...p.evidence.slice(0, SHOW).map(evItem));
+    const more = p.evidence.length > SHOW
+      ? el('button', { class: 'ev-more', type: 'button', text: `See all ${p.evidence.length} posts`, onclick: (e) => { list.replaceChildren(...p.evidence.map(evItem)); e.target.remove(); } })
+      : null;
+    return el('li', { class: 'problem' }, el('div', {},
+      el('h4', {}, p.title.replace(/^\w/, (c) => c.toUpperCase()), p.who ? el('span', { class: 'tag', text: p.who }) : null, el('span', { class: 'tag', text: `${p.evidence.length} posts` })),
+      p.detail ? el('p', { text: p.detail }) : null,
+      p.build ? el('p', { class: 'build' }, el('b', { text: 'What to build: ' }), p.build) : null,
+      list, more));
+  }));
+  $('a-tools-wrap').hidden = !a.tools?.length;
+  $('a-tools').replaceChildren(...(a.tools || []).map((t) => el('li', {},
+    el('b', { text: t.name }), t.note ? el('span', { text: ' · ' + t.note }) : null,
+    ...t.evidence.slice(0, 3).map((it, i) => el('a', { href: safeUrl(it.url), target: '_blank', rel: 'noopener', title: it.quote || it.title, text: `post ${i + 1} ↗` })))));
+  $('a-spend-wrap').hidden = !a.spend;
+  $('a-spend').textContent = a.spend || '';
 }
 
 function renderRail() {
@@ -220,8 +251,8 @@ async function loadGallery() {
   $('gallery-wrap').hidden = !list.length;
   $('gallery').replaceChildren(...list.map((s) => el('button', { class: 'card', type: 'button', onclick: () => openSample(s.slug) },
     el('h3', { text: s.topic.replace(/^\w/, (c) => c.toUpperCase()) }),
-    el('p', { text: s.quote ? '“' + s.quote.replace(/\*\*|__/g, '') + '”' : '' }),
-    el('span', { class: 'nums', text: `${fmt(s.total)} read · ${fmt(s.pain)} complaints · ${fmt(s.requests)} requests` }))));
+    el('p', { text: s.top ? 'Top problem: ' + s.top : s.quote ? '“' + s.quote.replace(/\*\*|__/g, '') + '”' : '' }),
+    el('span', { class: 'nums', text: s.problems ? `${fmt(s.total)} posts read · ${s.problems} problems ranked` : `${fmt(s.total)} read · ${fmt(s.pain)} complaints · ${fmt(s.requests)} requests` }))));
 }
 
 async function openSample(slug) {

@@ -4,6 +4,7 @@
 //   GET  /api/report/:id     -> a saved report (share links)
 //   GET  /auth/login, /auth/callback, POST /auth/logout  -> Sign in with Context
 //   GET  /r/:id              -> the page, opened on a saved report
+// Each scan gets a written answer from Workers AI (see answer.js) on top of the sorted posts.
 //
 // Who pays for a scan:
 //   - signed in with Context: the visitor's own credits, no daily limit here
@@ -14,6 +15,7 @@
 import { createClient } from './context.js';
 import { scan } from './scan.js';
 import { trim } from './trim.js';
+import { writeAnswer } from './answer.js';
 import { login, callback, logout, accessToken, signedIn, authConfigured } from './auth.js';
 
 const DAY = 60 * 60 * 24;
@@ -109,6 +111,12 @@ async function runScan(req, env) {
   if (free) await countFree(req, env, free);
 
   const report = trim(result);
+  // The answer is a bonus on top of the posts: if the model fails, the report still shows.
+  try {
+    report.answer = await writeAnswer(env.AI, report);
+  } catch (e) {
+    report.answer = null;
+  }
   const id = (await sha(cacheKey + result.ranAt)).slice(0, 10);
   await env.CACHE.put('r:' + id, JSON.stringify(report), { expirationTtl: 90 * DAY });
   await env.CACHE.put(cacheKey, id, { expirationTtl: DAY });
@@ -129,6 +137,8 @@ export default {
       if (p === '/api/me' && req.method === 'GET') return await me(req, env);
       if (p === '/api/scan' && req.method === 'POST') return await runScan(req, env);
       if (p.startsWith('/api/report/') && req.method === 'GET') return await getReport(p.slice(12), env);
+      // Local only (DEV_TOOLS=1 in .dev.vars): writes the answer for a saved sample report.
+      if (p === '/api/dev/answer' && req.method === 'POST' && env.DEV_TOOLS === '1') return json({ answer: await writeAnswer(env.AI, await req.json()) });
       if (p === '/auth/login') return await login(req, env);
       if (p === '/auth/callback') return await callback(req, env);
       if (p === '/auth/logout' && req.method === 'POST') return await logout(req, env);

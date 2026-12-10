@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=4">
+  <link rel="stylesheet" href="/style.css?v=5">
 </head>
 <body>
   <header class="top">
@@ -29,7 +29,7 @@
     <section class="hero" id="hero">
       <p class="eyebrow">Free · Open source · A GummySearch alternative</p>
       <h1>Find the problems people will pay to solve.</h1>
-      <p class="sub">Type an audience. Pain Finder reads what they post on Reddit and Hacker News and what they write in app reviews, then sorts it into six themes, with real quotes and links.</p>
+      <p class="sub">Type an audience. Pain Finder reads hundreds of their posts and reviews and tells you their biggest problems, ranked, with what to build and the posts that prove it.</p>
 
       <form class="search" id="form" autocomplete="off">
         <label class="sr" for="topic">Who do you want to research?</label>
@@ -68,6 +68,7 @@
         <li>Reading Hacker News and the news</li>
         <li>Reading reviews</li>
         <li>Sorting into six themes</li>
+        <li>Writing the answer</li>
       </ol>
     </section>
 
@@ -86,6 +87,24 @@
 
       <div class="communities" id="communities"></div>
 
+      <section class="answer" id="answer" hidden>
+        <p class="lede" id="a-summary"></p>
+        <h3 class="a-h">Top problems, ranked</h3>
+        <ol class="problems" id="a-problems"></ol>
+        <div class="a-two">
+          <section id="a-tools-wrap">
+            <h3 class="a-h">Products they complain about</h3>
+            <ul class="tools" id="a-tools"></ul>
+          </section>
+          <section id="a-spend-wrap">
+            <h3 class="a-h">What they spend</h3>
+            <p id="a-spend"></p>
+          </section>
+        </div>
+        <p class="a-note">Written by AI from the posts below. Every point links to the posts it comes from, so check them before you build.</p>
+      </section>
+
+      <h3 class="board-h" id="board-h">Every post, by theme</h3>
       <div class="board">
         <nav class="rail" id="rail" aria-label="Themes"></nav>
         <div class="panel">
@@ -118,7 +137,7 @@
       <div class="steps3">
         <div><span class="num">1</span><h3>Finds where they talk</h3><p>The subreddits for your audience, with member counts, plus Hacker News and the news.</p></div>
         <div><span class="num">2</span><h3>Reads what they say</h3><p>Top posts, questions and complaints, and the newest App Store, Google Play and G2 reviews if you add a competitor.</p></div>
-        <div><span class="num">3</span><h3>Sorts it into themes</h3><p>Solution requests, pain and anger, ideas, money talk, opportunities and advice requests, each with the quote and a link.</p></div>
+        <div><span class="num">3</span><h3>Gives you the answer</h3><p>The problems ranked, what to build for each, the products they complain about and what they spend. Every point links to its posts.</p></div>
       </div>
       <div class="free">
         <div>
@@ -138,6 +157,6 @@
     <p>Built with <a href="https://www.context.dev" target="_blank" rel="noopener">Context.dev</a>. Context.dev provides my API credits through its ambassador program. MIT licence.</p>
   </footer>
 
-  <script src="/app.js?v=4" type="module"></script>
+  <script src="/app.js?v=5" type="module"></script>
 </body>
 </html>
