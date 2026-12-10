@@ -46,3 +46,11 @@ test('false positives seen in the first live run', () => {
   assert.ok(ids('My app bill is now $45 a month for 10 apps').includes('money_talk'));
   assert.ok(ids('Which app do you use for reviews?').includes('solution_requests'));
 });
+
+test('makers announcing a product are not solution requests', () => {
+  assert.ok(!ids('I built a free, open-source alternative to Substance Painter.').includes('solution_requests'));
+  assert.ok(!ids('Show HN: OpenKnowledge, an open source alternative to Notion').includes('solution_requests'));
+  assert.ok(!ids('Building a Stripe alternative for Indian SaaS founders.').includes('solution_requests'));
+  assert.ok(ids('Any good alternatives to Notion for offline notes?').includes('solution_requests'));
+  assert.ok(ids("I'm looking for a cheaper alternative to Canva").includes('solution_requests'));
+});

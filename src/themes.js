@@ -7,11 +7,14 @@ export const THEMES = [
     id: 'solution_requests',
     label: 'Solution requests',
     hint: 'People asking for a tool or a fix',
+    // Makers announcing their own product ("I built a free alternative to…") are not requests.
+    not: /\b(?:i|we)(?:'ve| have)? (?:just )?(?:built|made|launched|created|released)\b|\bshow hn\b|\bi'?m (?:building|making|offering)\b|\bbuilding an? \w+ alternative\b/i,
     patterns: [
       /\bis there (?:a|an|any) (?:tool|app|software|service|platform|plugin|extension|website|way)\b/i,
       /\b(?:looking for|searching for|(?:i|we) need|recommend me) (?:a|an) (?:good |simple |better |cheap |free )?(?:tool|app|software|service|platform|plugin|solution|alternative|crm|integration)\b/i,
       { re: /\b(?:any|what|which) (?:good |decent )?(?:tools?|apps?|software|services?|platforms?) (?:that|for|to|do you|would you|you'?d)\b/i, question: true },
-      /\balternatives? (?:to|for)\b/i,
+      { re: /\balternatives? (?:to|for)\b/i, question: true },
+      /\b(?:looking for|need|want|any|best|good|cheaper|free) (?:an? )?alternatives?\b/i,
       /\b(?:does anyone|anyone) know (?:of )?(?:a|an|any) (?:tool|app|service|way)\b/i,
       /\brecommend(?:ations?)? (?:for )?(?:a|an|any) (?:tool|app|software|service|platform)\b/i,
     ],
@@ -83,15 +86,21 @@ export const THEMES = [
 
 const SENTENCE = /[^.!?\n]+[.!?]?/g;
 
+// One combined pattern per theme, to skip texts that can't match without splitting them into sentences.
+const QUICK = new Map(THEMES.map((t) => [t.id, new RegExp(t.patterns.map((p) => (p instanceof RegExp ? p : p.re).source).join('|'), 'i')]));
+
 /** Returns the themes a text matches, each with the first sentence that matched (at most 240 characters). */
 export function classify(text) {
   if (!text) return [];
-  const sentences = text.match(SENTENCE) || [text];
   const out = [];
+  let sentences = null;
   for (const theme of THEMES) {
+    if (!QUICK.get(theme.id).test(text)) continue;
+    if (theme.not?.test(text)) continue;
+    sentences ??= text.match(SENTENCE) || [text];
     for (const s of sentences) {
       if (theme.patterns.some((p) => matches(p, s))) {
-        out.push({ id: theme.id, quote: clip(s.trim(), 240) });
+        out.push({ id: theme.id, quote: clip(s.trim().replace(/\*\*|__/g, '').replace(/^[*>#•\-\s]+/, ''), 240) });
         break;
       }
     }

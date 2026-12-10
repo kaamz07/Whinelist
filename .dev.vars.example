@@ -1,3 +1,14 @@
-# Copy to .dev.vars and add your key from https://www.context.dev/signup (free plan: 1,000 credits a month).
-# Never commit .dev.vars.
+# Copy to .dev.vars and fill in. Never commit .dev.vars.
+
+# Your key from https://www.context.dev/signup (free plan: 1,000 credits a month).
+# Pays for the free scans on the hosted site, and for the command line.
 CONTEXT_API_KEY=your-context-api-key
+
+# Optional: "Sign in with Context", so visitors' scans run on their own credits.
+# Create a Server app at https://context.dev/dashboard/oauth-apps with redirect URI <your site>/auth/callback
+CONTEXT_CLIENT_ID=
+CONTEXT_CLIENT_SECRET=
+# Any long random string. Encrypts sign-in sessions and hashes visitor addresses.
+SESSION_SECRET=
+# Your site's address, e.g. https://pain-finder.pages.dev (for the sign-in redirect)
+PUBLIC_URL=
