@@ -162,9 +162,11 @@ function render(report, id, note) {
   $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
-// One linked post under a problem or a product.
+const norm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+// One linked post under a problem or a product, with its post title when the quote is a single line from it.
 const evItem = (it) => el('li', {},
   el('a', { href: safeUrl(it.url), target: '_blank', rel: 'noopener', text: '“' + String(it.quote || it.title || '').replace(/\*\*|__/g, '') + '”' }),
+  it.title && norm(it.title) !== norm(it.quote) ? el('span', { class: 'ev-title', text: 'in “' + it.title + '”' }) : null,
   el('small', { text: [SOURCE[it.source] || it.source, it.where?.replace(/^(App Store|Google Play|G2) · /, ''), it.score ? fmt(it.score) + ' points' : null, it.comments ? fmt(it.comments) + ' comments' : null, it.rating != null ? it.rating + '★' : null].filter(Boolean).join(' · ') }));
 
 function renderAnswer(a) {

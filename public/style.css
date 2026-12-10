@@ -152,6 +152,7 @@ h1 { font-size: clamp(34px, 6vw, 56px); line-height: 1.05; letter-spacing: -.035
 .ev li { font-size: 14px; border-left: 2px solid var(--line); padding: 2px 0 2px 12px; overflow-wrap: anywhere; }
 .ev li a { color: var(--ink); text-decoration: none; }
 .ev li a:hover { text-decoration: underline; }
+.ev-title { display: block; color: #3d3b38; font-size: 13px; margin-top: 2px; }
 .ev li small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
 .ev-more { background: none; border: 0; padding: 6px 0 0; font-size: 14px; color: var(--muted); }
 .ev-more:hover { color: var(--ink); }
