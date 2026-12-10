@@ -4,7 +4,7 @@
 //   GET  /api/report/:id     -> a saved report (share links)
 //   GET  /auth/login, /auth/callback, POST /auth/logout  -> Sign in with Context
 //   GET  /r/:id              -> the page, opened on a saved report
-// Each scan gets a written answer from Workers AI (see answer.js) on top of the sorted posts.
+// Each scan gets a written answer from Claude Haiku (see answer.js) on top of the sorted posts.
 //
 // Who pays for a scan:
 //   - signed in with Context: the visitor's own credits, no daily limit here
@@ -113,8 +113,9 @@ async function runScan(req, env) {
   const report = trim(result);
   // The answer is a bonus on top of the posts: if the model fails, the report still shows.
   try {
-    report.answer = await writeAnswer(env.AI, report);
+    report.answer = await writeAnswer(env.ANTHROPIC_API_KEY, report);
   } catch (e) {
+    console.error('answer failed:', e?.status || '', e?.message || e);
     report.answer = null;
   }
   const id = (await sha(cacheKey + result.ranAt)).slice(0, 10);
@@ -138,7 +139,7 @@ export default {
       if (p === '/api/scan' && req.method === 'POST') return await runScan(req, env);
       if (p.startsWith('/api/report/') && req.method === 'GET') return await getReport(p.slice(12), env);
       // Local only (DEV_TOOLS=1 in .dev.vars): writes the answer for a saved sample report.
-      if (p === '/api/dev/answer' && req.method === 'POST' && env.DEV_TOOLS === '1') return json({ answer: await writeAnswer(env.AI, await req.json()) });
+      if (p === '/api/dev/answer' && req.method === 'POST' && env.DEV_TOOLS === '1') return json({ answer: await writeAnswer(env.ANTHROPIC_API_KEY, await req.json()) });
       if (p === '/auth/login') return await login(req, env);
       if (p === '/auth/callback') return await callback(req, env);
       if (p === '/auth/logout' && req.method === 'POST') return await logout(req, env);

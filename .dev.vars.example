@@ -12,3 +12,7 @@ CONTEXT_CLIENT_SECRET=
 SESSION_SECRET=
 # Your site's address, e.g. https://pain-finder.pages.dev (for the sign-in redirect)
 PUBLIC_URL=
+
+# Writes the answer at the top of each report (Claude Haiku 5.5, about $0.003 a report).
+# From https://platform.claude.com/settings/keys
+ANTHROPIC_API_KEY=

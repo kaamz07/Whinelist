@@ -7,6 +7,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createClient } from '../src/context.js';
 import { scan } from '../src/scan.js';
 import { trim } from '../src/trim.js';
+import { ANSWER_MODEL } from '../src/answer.js';
 
 const TOPICS = [
   { topic: 'shopify merchants', products: { g2: ['shopify'], appstore: ['371294472'], play: ['com.shopify.mobile'] } },
@@ -49,7 +50,7 @@ if (process.argv.includes('--answers')) {
     const file = `${dir}/${slugOf(topic)}.json`;
     if (!existsSync(file)) continue;
     const r = JSON.parse(readFileSync(file, 'utf8'));
-    if (r.answer && !force) continue;
+    if (r.answer?.model === ANSWER_MODEL) continue; // already written by the current model
     let res, answer;
     for (let i = 0; i < 4 && !answer; i++) {
       if (i) await new Promise((ok) => setTimeout(ok, 2000));

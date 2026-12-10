@@ -13,7 +13,7 @@ Type a topic, like "Shopify merchants" or "freelance designers". Pain Finder fin
 | Opportunities | "There's no easy way to…", "I do it manually" |
 | Advice requests | "Should I…?", "any advice?" |
 
-On the website, each report starts with an answer: the audience's top problems ranked, what to build for each, the products they complain about and what they spend. Workers AI (`gpt-oss-120b`) writes it from the matched posts, and every point links to the posts it comes from (`src/answer.js`).
+On the website, each report starts with an answer: the audience's top problems ranked, what to build for each, the products they complain about and what they spend. Claude Haiku 5.5 writes it from the matched posts (about $0.003 a report), and every point links to the posts it comes from (`src/answer.js`).
 
 ## Sources
 

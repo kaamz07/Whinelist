@@ -1,8 +1,20 @@
 // Turns the matched posts into an answer: the problems ranked, what to build, the tools people want
-// to leave, and what they spend. The model only sorts and words things. Every claim points back to
-// numbered posts, and the page shows those posts as proof, so nothing is made up without a source.
+// to leave, and what they spend. Claude Haiku only sorts and words things. Every claim points back to
+// numbered posts, and the page shows those posts as proof, so nothing is stated without a source.
 
-export const ANSWER_MODEL = '@cf/openai/gpt-oss-120b';
+import Anthropic from '@anthropic-ai/sdk';
+import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
+import { z } from 'zod';
+
+export const ANSWER_MODEL = 'claude-haiku-5-5';
+
+const posts = z.array(z.number().int());
+const AnswerSchema = z.object({
+  summary: z.string(),
+  problems: z.array(z.object({ title: z.string(), who: z.string().nullable(), detail: z.string(), build: z.string(), evidence: posts })),
+  tools: z.array(z.object({ name: z.string(), note: z.string(), evidence: posts })),
+  spend: z.string().nullable(),
+});
 
 // How many posts from each theme the model reads (about 10k tokens in all).
 const TAKE = { solution_requests: 30, pain_anger: 30, money_talk: 20, ideas: 10, opportunities: 10, advice_requests: 20 };
@@ -35,7 +47,7 @@ ${lines.join('\n')}
 
 Write the answer a founder needs: which problems this audience has that they would pay to solve.
 
-Return only JSON, in this shape:
+Fill in these fields:
 {
   "summary": "2 or 3 plain sentences: the biggest problems and where the money is. No hype.",
   "problems": [
@@ -59,34 +71,8 @@ Rules:
 - Every problem needs at least 2 post numbers. Every tool needs at least 1. Use only numbers from the list.
 - Communities often mix the audience with their customers (patients in a dentists forum, guests in a hosts forum). Put the audience's own problems first. Customer problems can stay, but name that group in "who".
 - Tools: up to 8 named products, apps, services or companies people complain about, want to replace or ask alternatives for. Not everyday objects or generic categories.
-- Write for someone with no context. Short sentences. No marketing words.`;
-}
-
-// The model sometimes wraps JSON in prose or a code fence.
-function parseJson(text) {
-  if (text && typeof text === 'object') return text;
-  const s = String(text || '');
-  const a = s.indexOf('{');
-  const b = s.lastIndexOf('}');
-  if (a < 0 || b <= a) return null;
-  try {
-    return JSON.parse(s.slice(a, b + 1));
-  } catch {
-    return null;
-  }
-}
-
-// Workers AI answers in different shapes depending on the model.
-function textOf(r) {
-  if (!r) return '';
-  if (typeof r === 'string') return r;
-  if (r.response != null) return r.response;
-  if (r.output_text) return r.output_text;
-  if (Array.isArray(r.output)) {
-    const parts = r.output.filter((o) => o.type === 'message').flatMap((o) => o.content || []).map((c) => c.text || '');
-    if (parts.length) return parts.join('');
-  }
-  return r.choices?.[0]?.message?.content || '';
+- Write for someone with no context. Short sentences. No marketing words.
+- Post numbers go only in the evidence lists, never in the text.`;
 }
 
 const slimEvidence = (it) => ({ source: it.source, url: it.url, title: it.title, where: it.where, date: it.date, score: it.score, comments: it.comments, rating: it.rating, quote: it.quote });
@@ -94,7 +80,8 @@ const slimEvidence = (it) => ({ source: it.source, url: it.url, title: it.title,
 export function shape(raw, list) {
   if (!raw || !Array.isArray(raw.problems)) return null;
   const pick = (ids) => [...new Set((Array.isArray(ids) ? ids : []).map(Number))].filter((i) => Number.isInteger(i) && list[i]).map((i) => slimEvidence(list[i]));
-  const str = (s, n) => (typeof s === 'string' && s.trim() ? clip(s.trim(), n) : null);
+  // Strip any post numbers the model left in the text, like "(57)" or "(posts 3, 8)".
+  const str = (s, n) => (typeof s === 'string' && s.trim() ? clip(s.replace(/\s*\((?:posts?\s*)?\d+(?:\s*,\s*\d+)*\)/gi, '').trim(), n) : null);
   const problems = raw.problems
     .map((p) => ({ title: str(p.title, 90)?.replace(/^\w/, (c) => c.toUpperCase()), who: str(p.who, 40), detail: str(p.detail, 320), build: str(p.build, 220), evidence: pick(p.evidence) }))
     .filter((p) => p.title && p.evidence.length >= 2)
@@ -107,22 +94,19 @@ export function shape(raw, list) {
   return { summary: str(raw.summary, 600), problems, tools, spend: str(raw.spend, 300), model: ANSWER_MODEL };
 }
 
-export async function writeAnswer(ai, report) {
+// About 12k tokens in and 2-4k out: roughly $0.003 an answer on Haiku 5.5.
+export async function writeAnswer(apiKey, report) {
+  if (!apiKey) return null;
   const list = evidenceList(report);
   if (list.length < 6) return null;
-  const ask = () => ai.run(ANSWER_MODEL, {
-    instructions: 'You are a careful market researcher. You only state what the numbered posts support, and you answer with JSON only.',
-    input: promptFor(report.topic, list),
-    reasoning: { effort: 'low' },
+  const client = new Anthropic({ apiKey, maxRetries: 2 });
+  const response = await client.messages.parse({
+    model: ANSWER_MODEL,
+    max_tokens: 16000,
+    output_config: { effort: 'medium', format: zodOutputFormat(AnswerSchema) },
+    system: 'You are a careful market researcher. You only state what the numbered posts support.',
+    messages: [{ role: 'user', content: promptFor(report.topic, list) }],
   });
-  // One retry: a busy model or a bad JSON reply usually works the second time.
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const answer = shape(parseJson(textOf(await ask())), list);
-      if (answer) return answer;
-    } catch (e) {
-      if (attempt) throw e;
-    }
-  }
-  return null;
+  if (response.stop_reason === 'refusal' || !response.parsed_output) return null;
+  return shape(response.parsed_output, list);
 }

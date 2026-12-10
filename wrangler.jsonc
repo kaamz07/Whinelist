@@ -6,8 +6,6 @@
   // Daily counters, saved reports (90 days) and sign-in sessions.
   // Create it with: npx wrangler kv namespace create CACHE, then paste the id here.
   "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_WITH_KV_ID" }],
-  // Workers AI writes the answer. Free allowance: 10,000 neurons a day (about 15 answers), then $0.011 per 1,000.
-  "ai": { "binding": "AI" },
   "vars": {
     "FREE_PER_DAY": "2",
     "DAILY_CAP": "250"
