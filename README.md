@@ -60,8 +60,10 @@ Other options: `--sub <name>` to pick communities yourself, `--window week|month
 
 ## Status
 
-Working: the scan engine and the report, the command line, the Claude skill.
-Next: a hosted site with Sign in with Context (scans run on your own free credits), saved audiences, daily keyword alerts and shareable reports.
+Live at https://whinelist.pages.dev: 2 free scans a day, then Sign in with Context to run scans on your own free credits. Reports have share links and export to Markdown or CSV.
+
+Also working: the command line and the Claude skill.
+Next: saved audiences and daily keyword alerts.
 
 ---
 
