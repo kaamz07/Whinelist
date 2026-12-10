@@ -1,24 +1,26 @@
 {
-  "name": "pain-finder",
+  "name": "whinelist",
   "version": "0.1.0",
   "private": true,
   "description": "Open-source GummySearch replacement: find what people complain about, ask for and would pay for across Reddit, Hacker News, app reviews, G2 and the news.",
   "type": "module",
   "bin": {
-    "pain-finder": "bin/pain-finder.js"
+    "whinelist": "bin/whinelist.js"
   },
   "scripts": {
-    "scan": "node bin/pain-finder.js",
+    "scan": "node bin/whinelist.js",
     "test": "node --test test/*.test.js",
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
-    "samples": "node scripts/samples.mjs"
+    "deploy": "npm run build:pages && cd pages && wrangler pages deploy --project-name whinelist --branch main",
+    "samples": "node scripts/samples.mjs",
+    "build:pages": "node scripts/build-pages.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "license": "MIT",
   "devDependencies": {
+    "simple-icons": "^16.40.0",
     "wrangler": "^4"
   },
   "dependencies": {

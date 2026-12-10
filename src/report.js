@@ -4,7 +4,7 @@ const SOURCE_NAMES = { reddit: 'Reddit', hackernews: 'Hacker News', g2: 'G2', ap
 
 export function toMarkdown(s, { perTheme = 8 } = {}) {
   const L = [];
-  L.push(`# Pain Finder: ${s.topic}`, '');
+  L.push(`# Whinelist: ${s.topic}`, '');
   const mix = Object.entries(s.sources).map(([k, v]) => `${v} ${SOURCE_NAMES[k] || k}`).join(', ');
   L.push(`${s.total} posts and reviews read (${mix}). ${s.matched} matched a theme. Cost: ${s.credits} Context credits. Run ${s.ranAt.slice(0, 16).replace('T', ' ')} UTC.`, '');
 
@@ -46,7 +46,7 @@ export function toMarkdown(s, { perTheme = 8 } = {}) {
     for (const e of s.errors) L.push(`- ${e.source}: ${e.message}`);
     L.push('');
   }
-  L.push('---', 'Public posts and reviews only, each linked to the original. Pain Finder keeps no usernames. Built with [Context.dev](https://www.context.dev).');
+  L.push('---', 'Public posts and reviews only, each linked to the original. Whinelist keeps no usernames. Built with [Context.dev](https://www.context.dev).');
   return L.join('\n');
 }
 

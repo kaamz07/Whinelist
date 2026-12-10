@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// pain-finder "shopify merchants" [--sub shopify --sub ecommerce] [--g2 shopify] [--appstore 371294472] [--play com.shopify.mobile]
+// whinelist "shopify merchants" [--sub shopify --sub ecommerce] [--g2 shopify] [--appstore 371294472] [--play com.shopify.mobile]
 //              [--window week|month|year] [--communities 3] [--no-hn] [--no-news] [--out reports]
 // Reads CONTEXT_API_KEY from the environment or from .dev.vars. Writes <slug>.md and <slug>.json.
 
@@ -28,7 +28,7 @@ const { values: o, positionals } = parseArgs({
 
 const topic = positionals.join(' ').trim();
 if (o.help || !topic) {
-  console.log('Usage: pain-finder "<topic>" [--sub name] [--g2 slug] [--appstore id] [--play package] [--window week|month|year] [--communities 3] [--no-hn] [--no-news]');
+  console.log('Usage: whinelist "<topic>" [--sub name] [--g2 slug] [--appstore id] [--play package] [--window week|month|year] [--communities 3] [--no-hn] [--no-news]');
   process.exit(topic ? 0 : 1);
 }
 

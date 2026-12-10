@@ -1,4 +1,4 @@
-# Pain Finder: real estate agents
+# Whinelist: real estate agents
 
 394 posts and reviews read (310 Reddit, 75 Hacker News, 9 News). 137 matched a theme. Cost: 7 Context credits. Run 2026-12-10 09:04 UTC.
 
@@ -142,4 +142,4 @@ _People asking what to do._
 - [Agents and Sellers Agree Overpricing Stalls Home Sales but Not on Who's to Blame](https://finance.yahoo.com/real-estate/articles/agents-sellers-agree-overpricing-stalls-133300250.html) · Yahoo Finance · 2026-11-17
 
 ---
-Public posts and reviews only, each linked to the original. Pain Finder keeps no usernames. Built with [Context.dev](https://www.context.dev).
+Public posts and reviews only, each linked to the original. Whinelist keeps no usernames. Built with [Context.dev](https://www.context.dev).

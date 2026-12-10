@@ -1,9 +1,10 @@
-// Pain Finder on Cloudflare Workers: serves the page in /public plus these routes.
+// Whinelist on Cloudflare Workers: serves the page in /public plus these routes.
 //   GET  /api/me             -> { signedIn, freeLeft, signInAvailable }
 //   POST /api/scan           -> run a scan: { topic, g2?, appstore?, play? } -> { id, report }
 //   GET  /api/report/:id     -> a saved report (share links)
 //   GET  /auth/login, /auth/callback, POST /auth/logout  -> Sign in with Context
-//   GET  /r/:id              -> the page, opened on a saved report
+//   GET  /r/:id              -> the page, opened on a saved report (with its own link preview)
+//   GET  /s/:slug            -> the page, opened on a sample report (with its own link preview)
 // Each scan gets a written answer from Claude Haiku (see answer.js) on top of the sorted posts.
 //
 // Who pays for a scan:
@@ -97,7 +98,7 @@ async function runScan(req, env) {
   // or use up a free scan.
   const contextFailed = !result.sources.reddit && result.errors.length > 0;
   if (contextFailed && !result.errors.some((e) => e.code === 'USAGE_EXCEEDED')) {
-    return json({ error: 'upstream', message: free ? 'Pain Finder could not reach Context.dev just now. Your free scan was not used. Try again in a minute.' : 'Your Context sign-in has ended. Sign in again to keep going.' }, 502);
+    return json({ error: 'upstream', message: free ? 'Whinelist could not reach Context.dev just now. Your free scan was not used. Try again in a minute.' : 'Your Context sign-in has ended. Sign in again to keep going.' }, 502);
   }
   if (!result.total || contextFailed) {
     const outOfCredits = result.errors.some((e) => e.code === 'USAGE_EXCEEDED');
@@ -130,6 +131,49 @@ async function getReport(id, env) {
   return report ? json({ id, report }) : json({ error: 'not_found', message: 'This report has expired. Run the scan again.' }, 404);
 }
 
+// --- link previews ---------------------------------------------------------
+// Report links get their own title, description and an absolute image URL, so a link posted on
+// X, LinkedIn, Slack or WhatsApp shows the audience and its top problem.
+
+const cap = (t) => String(t || '').replace(/^\w/, (c) => c.toUpperCase());
+const fmtN = (n) => (n >= 1000 ? (n / 1000).toFixed(1).replace('.0', '') + 'k' : String(n || 0));
+
+function previewFor(report) {
+  const a = report?.answer;
+  const title = a?.problems?.length
+    ? `${cap(report.topic)}: their ${a.problems.length} biggest problems`
+    : `${cap(report.topic)}: what they complain about`;
+  const top = a?.problems?.[0]?.title;
+  const description = (top ? `Top problem: ${cap(top)}. ` : '') + `From ${fmtN(report.total)} posts and reviews on Reddit, Hacker News and app stores, each linked.`;
+  return { title, description };
+}
+
+async function pageWithPreview(req, env, url, report) {
+  const page = await env.ASSETS.fetch(new Request(new URL('/', url)));
+  const meta = report ? previewFor(report) : null;
+  const set = (value) => ({ element: (e) => e.setAttribute('content', value) });
+  let rw = new HTMLRewriter()
+    .on('meta[property="og:image"]', set(url.origin + '/og.png'))
+    .on('meta[name="twitter:image"]', set(url.origin + '/og.png'))
+    .on('meta[property="og:url"]', set(url.origin + url.pathname));
+  if (meta) {
+    rw = rw
+      .on('title', { element: (e) => e.setInnerContent(meta.title + ' · Whinelist') })
+      .on('meta[property="og:title"]', set(meta.title))
+      .on('meta[name="twitter:title"]', set(meta.title))
+      .on('meta[name="description"]', set(meta.description))
+      .on('meta[property="og:description"]', set(meta.description))
+      .on('meta[name="twitter:description"]', set(meta.description));
+  }
+  return rw.transform(page);
+}
+
+async function sampleReport(env, url, name) {
+  if (!/^[a-z0-9-]{1,60}$/.test(name)) return null;
+  const r = await env.ASSETS.fetch(new Request(new URL(`/samples/${name}.json`, url)));
+  return r.ok ? r.json() : null;
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -143,7 +187,13 @@ export default {
       if (p === '/auth/login') return await login(req, env);
       if (p === '/auth/callback') return await callback(req, env);
       if (p === '/auth/logout' && req.method === 'POST') return await logout(req, env);
-      if (p.startsWith('/r/')) return await env.ASSETS.fetch(new Request(new URL('/index.html', url)));
+      if (p.startsWith('/r/')) {
+        const id = p.slice(3);
+        const report = /^[a-f0-9]{10}$/.test(id) ? await env.CACHE.get('r:' + id, 'json') : null;
+        return await pageWithPreview(req, env, url, report);
+      }
+      if (p.startsWith('/s/')) return await pageWithPreview(req, env, url, await sampleReport(env, url, p.slice(3)));
+      if (p === '/' || p === '/index.html') return await pageWithPreview(req, env, url, null);
       if (p.startsWith('/api/') || p.startsWith('/auth/')) return json({ error: 'not_found' }, 404);
     } catch (e) {
       return json({ error: 'server', message: 'Something went wrong. Try again in a minute.' }, 500);

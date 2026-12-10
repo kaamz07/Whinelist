@@ -1,4 +1,4 @@
-# Pain Finder: shopify merchants
+# Whinelist: shopify merchants
 
 1248 posts and reviews read (455 Reddit, 59 Hacker News, 9 News, 25 G2, 500 App Store, 200 Google Play). 550 matched a theme. Cost: 10 Context credits. Run 2026-12-10 09:05 UTC.
 
@@ -173,4 +173,4 @@ _People asking what to do._
 - [Why custom Shopify development is replacing off-the-shelf themes for scaling US brands](https://techfundingnews.com/why-custom-shopify-development-is-replacing-off-the-shelf-themes-for-scaling-us-brands) · Tech Funding News · 2026-09-17
 
 ---
-Public posts and reviews only, each linked to the original. Pain Finder keeps no usernames. Built with [Context.dev](https://www.context.dev).
+Public posts and reviews only, each linked to the original. Whinelist keeps no usernames. Built with [Context.dev](https://www.context.dev).

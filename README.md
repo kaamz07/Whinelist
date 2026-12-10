@@ -1,8 +1,8 @@
-# Pain Finder
+# Whinelist
 
 **Find out what people complain about, ask for and would pay for. Free and open source, a GummySearch replacement that looks beyond Reddit.**
 
-Type a topic, like "Shopify merchants" or "freelance designers". Pain Finder finds the communities where those people talk, reads what they post and what they write in app and software reviews, and sorts it into six themes, each with real quotes and links:
+Type a topic, like "Shopify merchants" or "freelance designers". Whinelist finds the communities where those people talk, reads what they post and what they write in app and software reviews, and sorts it into six themes, each with real quotes and links:
 
 | Theme | What it catches |
 |---|---|
@@ -32,25 +32,25 @@ A scan costs about **8 credits**, plus 1 per product. A free [Context.dev](https
 Needs Node 20 or newer, no installs.
 
 ```bash
-git clone https://github.com/kaamz07/pain-finder && cd pain-finder
+git clone https://github.com/kaamz07/whinelist && cd whinelist
 cp .dev.vars.example .dev.vars   # then paste your Context.dev key
-node bin/pain-finder.js "shopify merchants"
+node bin/whinelist.js "shopify merchants"
 ```
 
 Add competitors' reviews:
 
 ```bash
-node bin/pain-finder.js "shopify merchants" --g2 shopify --appstore 371294472 --play com.shopify.mobile
+node bin/whinelist.js "shopify merchants" --g2 shopify --appstore 371294472 --play com.shopify.mobile
 ```
 
 Other options: `--sub <name>` to pick communities yourself, `--window week|month|year`, `--communities 3`, `--no-hn`, `--no-news`. It writes `reports/<topic>.md` and `reports/<topic>.json`.
 
 ## Use it in Claude
 
-`skills/pain-finder` is a skill that teaches Claude the same method with the Context.dev connector, with no code to run.
+`skills/whinelist` is a skill that teaches Claude the same method with the Context.dev connector, with no code to run.
 
 1. Connect Context.dev: in Claude Code, `claude mcp add --transport http context https://mcp.context.dev/mcp`; in Claude on the web or desktop, add the [Context.dev connector](https://docs.context.dev/integrations/claude-connector).
-2. Copy `skills/pain-finder` to `~/.claude/skills/`, or zip it and upload it in Claude's Skills settings.
+2. Copy `skills/whinelist` to `~/.claude/skills/`, or zip it and upload it in Claude's Skills settings.
 3. Ask: "What do freelance designers complain about?" or "Find problems worth solving for Shopify merchants".
 
 ## Rules it follows

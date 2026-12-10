@@ -1,11 +1,11 @@
 {
-  "name": "pain-finder",
+  "name": "whinelist",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/auth/*", "/r/*"] },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/", "/index.html", "/api/*", "/auth/*", "/r/*", "/s/*"] },
   // Daily counters, saved reports (90 days) and sign-in sessions.
   // Create it with: npx wrangler kv namespace create CACHE, then paste the id here.
-  "kv_namespaces": [{ "binding": "CACHE", "id": "REPLACE_WITH_KV_ID" }],
+  "kv_namespaces": [{ "binding": "CACHE", "id": "5f02d32d698440818f3e7698850c0c0d" }],
   "vars": {
     "FREE_PER_DAY": "2",
     "DAILY_CAP": "250"

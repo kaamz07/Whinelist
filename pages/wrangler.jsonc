@@ -1,0 +1,13 @@
+// Cloudflare Pages settings for https://whinelist.pages.dev.
+// Build with `npm run build:pages`, deploy with `npm run deploy`.
+{
+  "name": "whinelist",
+  "compatibility_date": "2026-12-01",
+  "pages_build_output_dir": "../dist",
+  "kv_namespaces": [{ "binding": "CACHE", "id": "5f02d32d698440818f3e7698850c0c0d" }],
+  "vars": {
+    "FREE_PER_DAY": "2",
+    "DAILY_CAP": "250",
+    "PUBLIC_URL": "https://whinelist.pages.dev"
+  }
+}

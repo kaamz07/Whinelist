@@ -1,9 +1,9 @@
 ---
-name: pain-finder
+name: whinelist
 description: Find what a group of people complain about, ask for and would pay for, across Reddit, Hacker News, App Store, Google Play and G2 reviews, and the news, sorted into six themes (solution requests, pain and anger, ideas, money talk, opportunities, advice requests) with quotes and links, using the Context.dev MCP tools (web-scrape with Context's Reddit and review parsers, get-news-search, create-monitor). Use whenever someone wants to validate a startup or product idea, find problems worth solving, do customer or market research on Reddit, find the subreddits where an audience talks, read what users say about a competitor, or asks for a GummySearch alternative, even if they don't mention Context.
 ---
 
-# Pain Finder
+# Whinelist
 
 Turn a topic ("Shopify merchants", "freelance designers", "people who use Notion") into a short report of real problems: where those people talk, what they complain about, what they ask for, and what they say they'd pay for. Every finding is a quote with a link to the original post or review.
 

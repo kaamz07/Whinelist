@@ -1,4 +1,4 @@
-# Pain Finder: freelance designers
+# Whinelist: freelance designers
 
 505 posts and reviews read (400 Reddit, 85 Hacker News, 20 News). 57 matched a theme. Cost: 7 Context credits. Run 2026-12-10 09:03 UTC.
 
@@ -123,4 +123,4 @@ _People asking what to do._
 - [How to make money using AI in the next 5 years: See freelancing, online courses, content creation and consulting options](https://livemint.com/money/how-to-make-money-using-ai-in-the-next-5-years-see-freelancing-online-courses-content-creation-and-consulting-options-11792051797043.html) · Mint · 2026-10-15
 
 ---
-Public posts and reviews only, each linked to the original. Pain Finder keeps no usernames. Built with [Context.dev](https://www.context.dev).
+Public posts and reviews only, each linked to the original. Whinelist keeps no usernames. Built with [Context.dev](https://www.context.dev).
