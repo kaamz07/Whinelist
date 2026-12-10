@@ -460,3 +460,25 @@ window.addEventListener('popstate', route);
 loadMe();
 route();
 loadGallery();
+
+// Search box placeholder types out example audiences, so the hint never gets cut off.
+(function typePlaceholder() {
+  const input = $('topic');
+  if (!input || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const words = ['dentists', 'Shopify merchants', 'night-shift nurses', 'Etsy sellers', 'podcasters', 'indie game developers', 'landlords'];
+  let w = 0, n = 0, deleting = false;
+  function tick() {
+    if (document.hidden || input.value || document.activeElement === input) {
+      input.placeholder = 'Any audience…';
+      return setTimeout(tick, 600);
+    }
+    const word = words[w];
+    n += deleting ? -1 : 1;
+    input.placeholder = 'Try ' + word.slice(0, n) + '|';
+    let wait = deleting ? 35 : 70 + Math.random() * 60;
+    if (!deleting && n === word.length) { deleting = true; wait = 1600; }
+    else if (deleting && n === 0) { deleting = false; w = (w + 1) % words.length; wait = 350; }
+    setTimeout(tick, wait);
+  }
+  setTimeout(tick, 600);
+})();
