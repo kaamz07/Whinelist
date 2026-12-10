@@ -1,0 +1,3 @@
+# Copy to .dev.vars and add your key from https://www.context.dev/signup (free plan: 1,000 credits a month).
+# Never commit .dev.vars.
+CONTEXT_API_KEY=your-context-api-key
