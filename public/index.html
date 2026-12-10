@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/style.css?v=15">
+  <link rel="stylesheet" href="/style.css?v=16">
 </head>
 <body>
   <div class="bg" aria-hidden="true"><div class="glow g1"></div><div class="glow g2"></div></div>
@@ -55,7 +55,7 @@
         <label>G2 product<input id="g2" placeholder="g2.com/products/shopify"></label>
         <label>App Store app<input id="appstore" placeholder="apps.apple.com/…/id371294472"></label>
         <label>Google Play app<input id="play" placeholder="com.shopify.mobile"></label>
-        <p class="note">Each adds the newest reviews of that product, 1 credit each.</p>
+        <p class="note">Leave these empty and Whinelist picks the 2 products they talk about most. Each adds the newest reviews of that product, 1 credit each.</p>
       </div>
       <div class="chips" id="chips" aria-label="Try an example">
         <span class="chips-label">Try</span>
@@ -83,7 +83,8 @@
         <li>Finding the communities where they talk</li>
         <li>Reading Reddit</li>
         <li>Reading Hacker News and the news</li>
-        <li>Reading reviews</li>
+        <li>Finding the apps they use</li>
+        <li>Reading their app and G2 reviews</li>
         <li>Sorting into six themes</li>
         <li>Writing the answer</li>
       </ol>
@@ -151,6 +152,11 @@
       </div>
 
       <div class="tabpanel" id="tab-sources" role="tabpanel" hidden>
+        <section class="card-plain cost" id="cost-wrap" hidden>
+          <h3 class="a-h">What this scan cost</h3>
+          <ul class="cost-list" id="cost"></ul>
+          <p class="cost-note" id="cost-note"></p>
+        </section>
         <h3 class="a-h">Communities it read</h3>
         <div class="communities" id="communities"></div>
         <div class="lists">
@@ -180,9 +186,9 @@
       <h2>From a few words to a ranked answer in about 30 seconds</h2>
       <div class="bento">
         <div class="tile"><span class="num">01</span><h3>Finds where they talk</h3><p>The subreddits for your audience, with member counts, plus Hacker News and the news.</p></div>
-        <div class="tile"><span class="num">02</span><h3>Reads what they say</h3><p>Hundreds of posts, questions and complaints, and the newest App Store, Google Play and G2 reviews if you add a competitor.</p></div>
+        <div class="tile"><span class="num">02</span><h3>Reads what they say</h3><p>Hundreds of posts, questions and complaints, plus the newest App Store, Google Play and G2 reviews of the apps they use most.</p></div>
         <div class="tile"><span class="num">03</span><h3>Gives you the answer</h3><p>The problems ranked, what to build for each, the products they complain about and what they spend. Every point links to its posts.</p></div>
-        <div class="tile wide"><h3>Two free scans a day</h3><p>No account needed. For more, sign in with a free Context.dev account: 1,000 credits a month, and a scan uses about 8.</p></div>
+        <div class="tile wide"><h3>Two free scans a day</h3><p>No account needed. For more, sign in with a free Context.dev account: 1,000 credits a month, and a scan uses about 15, so about 65 scans a month. Each report shows what it cost.</p></div>
         <div class="tile wide"><h3>Open source, MIT</h3><p>Clone it and use your own key, or add the Claude skill and ask Claude directly. <a href="https://github.com/kaamz07/whinelist" target="_blank" rel="noopener">See it on GitHub →</a></p></div>
       </div>
     </section>
@@ -208,6 +214,6 @@
   </footer>
 
 
-  <script src="/app.js?v=15" type="module"></script>
+  <script src="/app.js?v=17" type="module"></script>
 </body>
 </html>

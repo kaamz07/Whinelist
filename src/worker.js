@@ -17,6 +17,7 @@ import { createClient } from './context.js';
 import { scan } from './scan.js';
 import { trim } from './trim.js';
 import { writeAnswer } from './answer.js';
+import { productPicker } from './pick.js';
 import { login, callback, logout, accessToken, signedIn, authConfigured } from './auth.js';
 
 const DAY = 60 * 60 * 24;
@@ -93,7 +94,7 @@ async function runScan(req, env) {
     auth = env.CONTEXT_API_KEY;
   }
 
-  const result = await scan(createClient(auth), { topic, products });
+  const result = await scan(createClient(auth), { topic, products, findProducts: productPicker(env.ANTHROPIC_API_KEY) });
   // Every Context call failed (a bad key, an ended sign-in or no credits): don't show a Hacker-News-only report
   // or use up a free scan.
   const contextFailed = !result.sources.reddit && result.errors.length > 0;

@@ -25,11 +25,26 @@ On the website, each report starts with an answer: the audience's top problems r
 |---|---|---|
 | Reddit | Context.dev's Reddit parsers: community search, top posts, in-community search | 1 credit per 100 posts |
 | Hacker News | Official free search API | Free |
-| App Store, Google Play | Context.dev's review parsers (500 and 200 newest reviews) | 1 credit per app |
-| G2 | Context.dev's G2 parser (25 newest 1–3 star reviews) | 1 credit per product |
 | News | Context.dev news search, last 90 days | 1 credit |
+| App Store, Google Play, G2 | Context.dev's review parsers: 500 App Store, 200 Google Play and 25 G2 (1–3 star) reviews | 1 credit per app |
 
-A scan costs about **8 credits**, plus 1 per product. A free [Context.dev](https://www.context.dev/signup) account has 1,000 credits a month, so about 100 scans.
+You don't have to name the products. After reading the posts, Claude Haiku picks the 2 products the audience talks about most and names their maker (`src/pick.js`). Whinelist then finds their listings (`src/sources/products.js`):
+
+- **App Store:** Apple's free search API. The developer must be the maker, so another company's app with the same name is left out.
+- **Google Play and G2:** one Context web search each. The Google Play package must belong to the same developer as the App Store app.
+
+### What a scan costs
+
+| Step | Credits |
+|---|---|
+| Find the communities, read 3 of them, search Reddit twice | about 6 |
+| News | 1 |
+| Find the 2 products' Google Play and G2 listings | up to 4 |
+| Read their App Store, Google Play and G2 reviews | up to 6 |
+| Hacker News, App Store search, the product pick and the written answer | free |
+| **Total** | **about 15** |
+
+A free [Context.dev](https://www.context.dev/signup) account has 1,000 credits a month: **about 65 scans**. Each report shows what it cost on its Sources tab. Name the products yourself (`--g2`, `--appstore`, `--play`) to skip the lookup.
 
 ## Run it
 

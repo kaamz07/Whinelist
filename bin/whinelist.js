@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { createClient } from '../src/context.js';
 import { scan } from '../src/scan.js';
 import { toMarkdown } from '../src/report.js';
+import { productPicker } from '../src/pick.js';
 
 const { values: o, positionals } = parseArgs({
   allowPositionals: true,
@@ -34,6 +35,8 @@ if (o.help || !topic) {
 
 const key = process.env.CONTEXT_API_KEY || (existsSync('.dev.vars') && readFileSync('.dev.vars', 'utf8').match(/^CONTEXT_API_KEY=(.+)$/m)?.[1].trim());
 const client = createClient(key);
+// With a Claude key, it also picks the products they talk about and reads their reviews.
+const claudeKey = process.env.ANTHROPIC_API_KEY || (existsSync('.dev.vars') && readFileSync('.dev.vars', 'utf8').match(/^ANTHROPIC_API_KEY=(.+)$/m)?.[1].trim());
 
 console.error(`Scanning "${topic}"…`);
 const result = await scan(client, {
@@ -42,6 +45,7 @@ const result = await scan(client, {
   maxCommunities: Number(o.communities),
   window: o.window,
   products: { g2: o.g2, appstore: o.appstore, play: o.play },
+  findProducts: productPicker(claudeKey),
   hn: !o['no-hn'],
   news: !o['no-news'],
 });

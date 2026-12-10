@@ -140,8 +140,8 @@ function showProgress(topic) {
   $('results').hidden = true;
   $('preview').hidden = true;
   $('progress').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  // The server answers in one go (about 20–35 seconds), so the steps move on a timer and all tick on arrival.
-  const at = [0, 1500, 4000, 6500, 9500, 13000];
+  // The server answers in one go (about 30–45 seconds), so the steps move on a timer and all tick on arrival.
+  const at = [0, 1500, 4000, 7000, 10000, 15000, 20000];
   stepTimers = at.map((ms, i) => setTimeout(() => {
     steps.forEach((s, j) => (s.className = j < i ? 'done' : j === i ? 'on' : ''));
   }, ms));
@@ -202,6 +202,28 @@ function tabLabel(id, text, count) {
   $(id).replaceChildren(text, count != null ? el('span', { class: 'count', text: fmt(count) }) : null);
 }
 
+// What the scan cost in Context credits, step by step, and how far a free account goes.
+const FREE_CREDITS = 1000;
+function renderCost(report) {
+  const c = report.cost;
+  $('cost-wrap').hidden = !c || !report.credits;
+  if (!c || !report.credits) return;
+  const names = (report.products || []).map((p) => p.name).join(' and ');
+  const rows = [
+    ['Reddit: communities, top posts and searches', c.reddit],
+    ['News, last 90 days', c.news],
+    [names ? `Finding the apps they use (${names})` : 'Finding the apps they use', c.lookup],
+    [names ? `App Store, Google Play and G2 reviews of ${names}` : 'App Store, Google Play and G2 reviews', c.reviews],
+  ].filter(([, n]) => n);
+  const credits = (n) => `${n} credit${n === 1 ? '' : 's'}`;
+  $('cost').replaceChildren(
+    ...rows.map(([label, n]) => el('li', {}, el('span', { text: label }), el('b', { text: credits(n) }))),
+    el('li', { class: 'free' }, el('span', { text: 'Hacker News, App Store search and the written answer' }), el('b', { text: 'free' })),
+    el('li', { class: 'total' }, el('span', { text: 'Total' }), el('b', { text: credits(report.credits) })),
+  );
+  $('cost-note').textContent = `A free Context.dev account has ${FREE_CREDITS.toLocaleString("en-US")} credits a month: about ${Math.floor(FREE_CREDITS / report.credits)} scans like this one.`;
+}
+
 function render(report, id, note, scroll = true) {
   state.report = report;
   state.id = id;
@@ -235,6 +257,8 @@ function render(report, id, note, scroll = true) {
   if (hasAnswer) renderAnswer(a);
   renderRail();
   renderTheme();
+
+  renderCost(report);
 
   $('hot').replaceChildren(...report.hot.slice(0, 8).map((it) => el('li', {},
     el('a', { href: safeUrl(it.url), target: '_blank', rel: 'noopener', text: it.title }),

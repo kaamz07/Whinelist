@@ -1,11 +1,13 @@
 // One scan: find the communities for a topic, pull posts and reviews from every source,
 // sort them into GummySearch's six themes, and rank each theme by engagement.
-// A default scan costs about 8 Context credits (plus 1 per product you add). Hacker News is free.
+// A default scan costs about 8 Context credits, plus about 8 when it picks the products itself (or 1 per product
+// you add). Hacker News is free.
 
 import { findCommunities, subredditTop, searchPosts } from './sources/reddit.js';
 import { searchHN } from './sources/hackernews.js';
 import { g2Reviews, appStoreReviews, playReviews } from './sources/reviews.js';
 import { newsAbout } from './sources/news.js';
+import { findListings } from './sources/products.js';
 import { THEMES, classify } from './themes.js';
 
 const SIGNAL_WORDS = '("looking for" OR "is there" OR alternative OR recommend OR "any tool" OR "would pay" OR "I wish" OR frustrated OR "sick of")';
@@ -17,6 +19,8 @@ const SIGNAL_WORDS = '("looking for" OR "is there" OR alternative OR recommend O
  * @param opts.maxCommunities how many found communities to read (default 3)
  * @param opts.window       Reddit time window for top posts: week, month (default) or year
  * @param opts.products     { g2: [slug], appstore: [id], play: [package] } for review sources
+ * @param opts.findProducts  optional (topic, items) => [{ name, maker }]: when no products were given, picks the ones
+ *                           the audience talks about and adds their reviews (2 products, about 8 credits)
  * @param opts.hn, opts.news  set false to skip a source
  */
 export async function scan(client, opts) {
@@ -60,6 +64,21 @@ export async function scan(client, opts) {
     if (c) Object.assign(c, { members: c.members ?? r.community.members, rules: r.rules, read: true });
   }
 
+  // 2b. No products given: let the posts say which ones this audience uses, then read their reviews.
+  let products = [];
+  const gave = ['g2', 'appstore', 'play'].some((k) => p[k]?.length);
+  if (!gave && opts.findProducts && items.length) {
+    const names = (await safe('product pick', opts.findProducts(topic, items))) || [];
+    const found = (await Promise.all(names.slice(0, 2).map((n) => safe('find ' + n.name, findListings(client, n))))).filter(Boolean);
+    products = found.filter((f) => f.appstore || f.play || f.g2);
+    const reviewJobs = products.flatMap((f) => [
+      f.appstore && safe('app store ' + f.name, appStoreReviews(client, f.appstore.id, { name: f.appstore.name })),
+      f.play && safe('google play ' + f.name, playReviews(client, f.play.id, { name: f.play.name })),
+      f.g2 && safe('g2 ' + f.name, g2Reviews(client, f.g2.id)),
+    ]).filter(Boolean);
+    for (const r of await Promise.all(reviewJobs)) if (Array.isArray(r)) items.push(...r);
+  }
+
   // 3. De-duplicate, classify, rank.
   // Cross-posts and syndicated news repeat the same title: keep the first.
   const seen = new Set();
@@ -91,7 +110,9 @@ export async function scan(client, opts) {
     window,
     ranAt: new Date().toISOString(),
     credits: client.credits,
+    cost: { ...client.breakdown },
     communities,
+    products,
     sources,
     total: unique.length,
     matched: unique.filter((it) => it.themes.length).length,

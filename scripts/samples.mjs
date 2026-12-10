@@ -2,16 +2,17 @@
 // node scripts/samples.mjs            (all topics, skips ones already saved)
 // node scripts/samples.mjs --force    (run them all again)
 // node scripts/samples.mjs --answers  (write the answers, with npm run dev running; no Context credits)
-// About 8 credits a topic, plus 1 per product.
+// About 16 credits a topic: 8 for posts, 8 for the reviews of the 2 products it picks.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createClient } from '../src/context.js';
 import { scan } from '../src/scan.js';
 import { trim } from '../src/trim.js';
 import { ANSWER_MODEL } from '../src/answer.js';
+import { productPicker } from '../src/pick.js';
 
 const TOPICS = [
-  { topic: 'shopify merchants', products: { g2: ['shopify'], appstore: ['371294472'], play: ['com.shopify.mobile'] } },
-  { topic: 'notion users', products: { g2: ['notion'], appstore: ['1232780281'], play: ['notion.id'] } },
+  { topic: 'shopify merchants' },
+  { topic: 'notion users' },
   { topic: 'freelance designers' },
   { topic: 'real estate agents' },
   { topic: 'indie game developers' },
@@ -28,6 +29,7 @@ const TOPICS = [
 ];
 
 const key = process.env.CONTEXT_API_KEY || readFileSync('.dev.vars', 'utf8').match(/^CONTEXT_API_KEY=(.+)$/m)?.[1].trim();
+const claudeKey = process.env.ANTHROPIC_API_KEY || readFileSync('.dev.vars', 'utf8').match(/^ANTHROPIC_API_KEY=(.+)$/m)?.[1].trim();
 const force = process.argv.includes('--force');
 const dir = 'public/samples';
 mkdirSync(dir, { recursive: true });
@@ -38,7 +40,7 @@ for (const t of TOPICS) {
   const slug = slugOf(t.topic);
   if (!force && existsSync(`${dir}/${slug}.json`)) continue;
   const client = createClient(key);
-  const report = trim(await scan(client, { topic: t.topic, products: t.products }));
+  const report = trim(await scan(client, { topic: t.topic, products: t.products, findProducts: productPicker(claudeKey) }));
   writeFileSync(`${dir}/${slug}.json`, JSON.stringify(report));
   spent += client.credits;
   console.log(`${t.topic}: ${report.total} read, ${report.matched} matched, ${client.credits} credits${report.errors.length ? ', skipped ' + report.errors.map((e) => e.source).join(', ') : ''}`);
