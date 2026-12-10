@@ -69,6 +69,9 @@ export async function login(req, env) {
     code_challenge: challenge,
     code_challenge_method: 'S256',
   });
+  // Context shows this logo on its approve screen. It must be HTTPS on the same site as the redirect.
+  const site = new URL(redirectUri(env, req)).origin;
+  if (site.startsWith('https://')) params.set('logo_uri', site + '/logo.png');
   return new Response(null, { status: 302, headers: { location: `${AUTHORIZE_URL}?${params}`, 'set-cookie': cookie(sid, SESSION_TTL) } });
 }
 
